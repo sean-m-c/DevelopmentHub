@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { loadAllPlugins, getPluginLoadErrors } from '../../plugins/PluginLoader';
+import { pluginRegistry } from '../../plugins/PluginRegistry';
 
 const manifest = {
   id: 'com.test.plugin',
@@ -97,5 +98,20 @@ describe('loadAllPlugins', () => {
     await loadAllPlugins();
 
     expect(getPluginLoadErrors().get(manifest.id)).toContain('HTTP 404');
+  });
+
+  it('registers repository components without manifest contributions', async () => {
+    const Column = () => null;
+    const Action = () => null;
+    simulateScript((s) => {
+      window.__dhSdk.plugin.registerRepositoryComponents({ column: Column, action: Action });
+      s.onload?.(new Event('load'));
+    });
+
+    await loadAllPlugins();
+
+    expect(pluginRegistry.repositoryComponents).toContainEqual({
+      pluginId: manifest.id, column: Column, action: Action,
+    });
   });
 });

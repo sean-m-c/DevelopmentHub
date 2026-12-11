@@ -35,7 +35,7 @@ export default function App() {
         <AppLayout pluginNavLinks={pluginNavLinks}>
           <Routes>
             <Route path="/" element={<DashboardPage />} />
-            <Route path="/repositories" element={<RepositoriesPage />} />
+            <Route path="/repositories" element={<RepositoriesPage repositoryComponents={pluginsLoaded ? pluginRegistry.repositoryComponents : []} />} />
             <Route path="/pull-requests" element={<PullRequestsPage />} />
             <Route path="/contributors" element={<ContributorsPage />} />
             <Route path="/contributors/coverage" element={<RepositoryCoveragePage />} />

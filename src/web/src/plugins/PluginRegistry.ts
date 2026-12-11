@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { RepositoryComponents } from '../plugin-sdk';
 
 export interface RegisteredWidget {
   pluginId: string;
@@ -17,9 +18,22 @@ export interface RegisteredRoute {
   component: ComponentType;
 }
 
+export interface RegisteredRepositoryComponents extends RepositoryComponents {
+  pluginId: string;
+}
+
 class PluginRegistry {
   private _widgets = new Map<string, RegisteredWidget>();
   private _routes = new Map<string, RegisteredRoute>();
+  private _repositoryComponents = new Map<string, RegisteredRepositoryComponents>();
+
+  registerRepositoryComponents(pluginId: string, components: RepositoryComponents) {
+    this._repositoryComponents.set(pluginId, { ...components, pluginId });
+  }
+
+  get repositoryComponents(): RegisteredRepositoryComponents[] {
+    return [...this._repositoryComponents.values()];
+  }
 
   registerWidget(
     widgetId: string,

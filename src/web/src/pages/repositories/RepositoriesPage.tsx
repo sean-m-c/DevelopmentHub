@@ -11,11 +11,14 @@ import { OpenerIcon } from "../../components/OpenerIcon";
 import { FilterToolbar } from "../../components/FilterToolbar";
 import { TagEditor } from "../../components/TagEditor";
 import { getScanIssueLabel } from "../../utils/repositoryUtils";
+import { PluginErrorBoundary } from "../../plugins/PluginErrorBoundary";
+import type { RegisteredRepositoryComponents } from "../../plugins/PluginRegistry";
 import "./RepositoriesPage.css";
 
 type Filter = "all" | "favorites" | "issues";
 
-export default function RepositoriesPage() {
+export default function RepositoriesPage({ repositoryComponents }: { repositoryComponents: RegisteredRepositoryComponents[] }) {
+  const hasPluginColumn = repositoryComponents.some((p) => p.column);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -167,7 +170,7 @@ export default function RepositoriesPage() {
       ) : filtered.length === 0 ? (
         <p className="repos-empty">No repositories match your filter.</p>
       ) : (
-        <div className="repos-table">
+        <div className={`repos-table${hasPluginColumn ? " repos-table--plugins" : ""}`}>
           {/* header */}
           <div className="repos-th repos-col-check" />
           <div className="repos-th repos-col-name">Repository</div>
@@ -175,6 +178,7 @@ export default function RepositoriesPage() {
           <div className="repos-th repos-col-branch">Branch</div>
           <div className="repos-th repos-col-used">Last Used</div>
           <div className="repos-th repos-col-tags">Tags</div>
+          {hasPluginColumn && <div className="repos-th">Plugins</div>}
           <div className="repos-th repos-col-actions">Open With</div>
           <div className="repos-th repos-col-fav" />
 
@@ -235,7 +239,26 @@ export default function RepositoriesPage() {
                 />
               </div>
 
+              {hasPluginColumn && (
+                <div className="repos-td">
+                  {repositoryComponents.map(({ pluginId, column: Column }) =>
+                    Column && (
+                      <PluginErrorBoundary key={pluginId} pluginId={pluginId}>
+                        <Column repository={r} />
+                      </PluginErrorBoundary>
+                    ),
+                  )}
+                </div>
+              )}
+
               <div className="repos-td repos-col-actions">
+                {repositoryComponents.map(({ pluginId, action: Action }) =>
+                  Action && (
+                    <PluginErrorBoundary key={pluginId} pluginId={pluginId}>
+                      <Action repository={r} />
+                    </PluginErrorBoundary>
+                  ),
+                )}
                 {openers.map((opener) => (
                   <button
                     key={opener.id}

@@ -5,6 +5,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { pluginRegistry } from './PluginRegistry';
 import { useUiStore } from '../store/uiStore';
 import * as PluginUi from '../plugin-sdk/ui';
+import type { RepositoryComponents } from '../plugin-sdk';
 import { apiFetch } from '../api/client';
 
 export interface PluginSettingDefinition {
@@ -110,6 +111,9 @@ async function loadPluginBundle(manifest: PluginManifest, pluginSettings: Record
     settings: pluginSettings,
     ui: PluginUi,
     plugin: {
+      registerRepositoryComponents(components: RepositoryComponents) {
+        pluginRegistry.registerRepositoryComponents(manifest.id, components);
+      },
       registerWidget(widgetId: string, component: React.ComponentType) {
         const widgetMeta = manifest.contributes.widgets.find((w) => w.id === widgetId);
         if (!widgetMeta) {

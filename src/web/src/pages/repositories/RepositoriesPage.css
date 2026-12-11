@@ -112,6 +112,10 @@
   background: var(--surface-muted);
 }
 
+.repos-table--plugins {
+  grid-template-columns: 36px 1.4fr 2fr 1.1fr 0.7fr 1.4fr auto auto auto;
+}
+
 .repos-th {
   font-size: 11px;
   font-weight: 700;
@@ -192,6 +196,7 @@
 /* ── actions cell ── */
 .repos-col-actions.repos-td {
   gap: 4px;
+  justify-content: flex-end;
 }
 
 /* ── checkbox cell ── */

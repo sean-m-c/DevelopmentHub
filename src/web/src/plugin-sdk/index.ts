@@ -38,6 +38,22 @@ export interface PluginUi {
   Spinner: React.ComponentType<{ size?: number }>;
 }
 
+// ── Repository component types ──────────────────────────────────────────────
+
+/** A component rendered for a single repository in the repositories table. */
+type RepositoryComponent = React.ComponentType<{
+  /** The repository represented by the current row. */
+  repository: { id: string; name: string; path: string };
+}>;
+
+/** Optional contributions to the repositories table. */
+export interface RepositoryComponents {
+  /** Content rendered in the shared Plugins column. */
+  column?: RepositoryComponent;
+  /** Content rendered before the built-in repository action buttons. */
+  action?: RepositoryComponent;
+}
+
 export interface PluginRegistration {
   /**
    * Register a React component as a dashboard widget.
@@ -50,6 +66,13 @@ export interface PluginRegistration {
    * The path must match an entry in your manifest.json contributes.routes.
    */
   registerRoute(path: string, component: React.ComponentType): void;
+
+  /**
+   * Register React components for the repositories table.
+   * Each component receives the current repository. Both slots are optional.
+   * Register once per plugin — subsequent calls replace the previous registration.
+   */
+  registerRepositoryComponents(components: RepositoryComponents): void;
 }
 
 export interface DhSdk {

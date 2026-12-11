@@ -199,6 +199,18 @@ plugin.registerRoute('/plugins/my-plugin', MyPage);
 
 ---
 
+### `plugin.registerRepositoryComponents(components)`
+
+Registers optional React components for the Repositories page. Each receives `repository` with `id`, `name` and `path`.
+
+```ts
+plugin.registerRepositoryComponents({ column: MyColumn, action: MyAction });
+```
+
+The `column` component appears in a shared Plugins column, shown only when at least one plugin supplies a column component. The `action` component appears beside the existing Open With buttons. No additional manifest entry is required. Each plugin can register one of each component. A rendering failure in either component is logged and displayed in its place without affecting other components.
+
+---
+
 ## Query key conventions
 
 Use your plugin ID as the first segment of every query key to prevent collisions:
